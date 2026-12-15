@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="把地图上的任意街区变成一小块会动的微缩城市。"
+    />
+    <meta name="theme-color" content="#e8b17a" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Pocket Block - 把熟悉的街区装进口袋</title>
+  </head>
+  <body>
+    <div id="app" data-phase="dusk" data-weather="clear">
+      <div class="sky" aria-hidden="true">
+        <div class="sky-glow"></div>
+        <div class="sun-disc"></div>
+        <div class="stars"></div>
+        <div class="rain-wash"></div>
+        <div class="snow-wash"></div>
+      </div>
+
+      <main id="scene" class="scene" aria-label="可旋转的微缩街区"></main>
+      <div class="scene-vignette" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Pocket Block home">
+          <span class="brand-mark" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span class="brand-copy">
+            <strong>POCKET BLOCK</strong>
+            <small>把熟悉的街区装进口袋</small>
+          </span>
+        </a>
+
+        <button class="place-trigger" id="placeTrigger" type="button">
+          <span class="place-icon"><i data-lucide="map-pin"></i></span>
+          <span class="place-copy">
+            <small>正在搭建</small>
+            <strong id="currentPlace">Alfama, Lisbon</strong>
+          </span>
+          <i class="place-chevron" data-lucide="chevrons-up-down"></i>
+        </button>
+
+        <div class="top-actions">
+          <button class="top-button" id="shareButton" type="button">
+            <i data-lucide="copy"></i>
+            <span>复制链接</span>
+          </button>
+          <button class="top-button top-button--ink" id="postcardButton" type="button">
+            <i data-lucide="image-down"></i>
+            <span>保存明信片</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="hero-card" aria-labelledby="blockTitle">
+        <div class="eyebrow">
+          <span class="live-dot"></span>
+          <span>街区 <span id="blockNumber">01</span></span>
+          <span class="eyebrow-rule"></span>
+          <span id="sourceBadge">OPENSTREETMAP</span>
+        </div>
+        <h1 id="blockTitle">从<em>阿尔法玛</em><br />截下的一小块。</h1>
+        <p class="hero-description" id="heroDescription">
+          高低不一的小楼、弯来弯去的巷子，还有一小块一直安静不下来的街区。
+        </p>
+        <div class="stats" aria-label="街区数据">
+          <div>
+            <strong id="statBuildings">72</strong>
+            <span>栋小楼</span>
+          </div>
+          <div>
+            <strong id="statRoads">12</strong>
+            <span>条街道</span>
+          </div>
+          <div>
+            <strong id="statCars">18</strong>
+            <span>辆小车</span>
+          </div>
+        </div>
+        <div class="drag-note" id="dragNote">
+          <i data-lucide="rotate-3d"></i>
+          <span><strong>转一圈看看</strong> 拖动旋转 · 滚轮拉近</span>
+        </div>
+      </section>
+
+      <div class="coordinate-stamp" aria-hidden="true">
+        <span>38°42′N</span>
+        <i></i>
+        <span>9°07′W</span>
+      </div>
+
+      <div class="dock-wrap">
+        <div class="bottom-dock" aria-label="场景控制">
+          <button
+            class="motion-button"
+            id="motionButton"
+            type="button"
+            aria-label="暂停动画"
+            title="暂停动画"
+          >
+            <i data-lucide="pause"></i>
+          </button>
+          <span class="dock-rule"></span>
+          <div class="time-control">
+            <span class="phase-icon" id="phaseIcon"><i data-lucide="sunset"></i></span>
+            <label class="sr-only" for="timeSlider">一天中的时间</label>
+            <input
+              id="timeSlider"
+              type="range"
+              min="0"
+              max="24"
+              step="0.1"
+              value="17.2"
+            />
+            <output id="timeLabel" for="timeSlider">17:12</output>
+          </div>
+          <span class="dock-rule"></span>
+          <div class="weather-controls" role="group" aria-label="天气">
+            <button type="button" data-weather="clear" class="weather-button is-active">
+              <i data-lucide="cloud-sun"></i>
+              <span>晴</span>
+            </button>
+            <button type="button" data-weather="rain" class="weather-button">
+              <i data-lucide="cloud-rain"></i>
+              <span>雨</span>
+            </button>
+            <button type="button" data-weather="snow" class="weather-button">
+              <i data-lucide="snowflake"></i>
+              <span>雪</span>
+            </button>
+          </div>
+          <span class="dock-rule dock-rule--last"></span>
+          <button
+            class="reset-button"
+            id="resetButton"
+            type="button"
+            aria-label="重置镜头"
+            title="重置镜头"
+          >
+            <i data-lucide="focus"></i>
+          </button>
+        </div>
+      </div>
+
+      <dialog class="picker-dialog" id="pickerDialog">
+        <div class="picker-shell">
+          <button class="modal-close" id="closePicker" type="button" aria-label="关闭">
+            <i data-lucide="x"></i>
+          </button>
+          <div class="picker-copy">
+            <span class="modal-kicker">先选个地方</span>
+            <h2>给哪儿搭个小模型？</h2>
+            <p>
+              搜城市、街道或者地标，也可以直接在地图上点一下。这里只取点位附近的地图线条，
+              不用上传照片。
+            </p>
+
+            <form class="search-box" id="searchForm">
+              <i data-lucide="search"></i>
+              <label class="sr-only" for="searchInput">搜索地点</label>
+              <input
+                id="searchInput"
+                type="search"
+                autocomplete="off"
+                placeholder="城市、街道或地标"
+              />
+              <button type="submit">搜索</button>
+            </form>
+            <div class="search-status" id="searchStatus" role="status"></div>
+            <div class="search-results" id="searchResults"></div>
+
+            <div class="suggested-heading">
+              <span>或者从这几个地方开始</span>
+              <i></i>
+            </div>
+            <div class="suggestion-grid" id="suggestionGrid"></div>
+          </div>
+
+          <div class="picker-map-wrap">
+            <div id="mapPicker" class="map-picker" aria-label="在地图上选择地点"></div>
+            <div class="map-attribution">
+              <span id="selectedPlaceName">阿尔法玛, 里斯本</span>
+              <span id="selectedCoords">38.7123° N, 9.1313° W</span>
+            </div>
+          </div>
+
+          <div class="picker-footer">
+            <span>
+              <i data-lucide="shield-check"></i>
+              不用登录，也不会上传照片
+            </span>
+            <button class="build-button" id="buildButton" type="button">
+              <span>搭这个街区</span>
+              <i data-lucide="arrow-up-right"></i>
+            </button>
+          </div>
+        </div>
+      </dialog>
+
+      <div class="loader" id="loader" hidden aria-live="polite">
+        <div class="loader-card">
+          <div class="loader-diorama" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <i></i>
+          </div>
+          <span class="modal-kicker">正在搭街区</span>
+          <h2 id="loaderTitle">正在把街道摊开…</h2>
+          <p id="loaderMessage">找一下附近的房子、小路和绿地。</p>
+          <div class="loader-track"><i></i></div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
