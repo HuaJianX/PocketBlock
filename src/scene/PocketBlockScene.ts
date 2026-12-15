@@ -24,7 +24,6 @@ interface Vehicle {
 interface Cloud {
   group: THREE.Group;
   speed: number;
-  offset: number;
 }
 
 interface SceneOptions {
@@ -940,7 +939,6 @@ export class PocketBlockScene {
         });
       }
     });
-    this.headlightMaterial = this.headlightMaterial;
     return this.vehicles.length;
   }
 
@@ -996,7 +994,7 @@ export class PocketBlockScene {
       { x: 80, y: 118, z: -150, scale: 1.35, speed: 2.4 },
       { x: 250, y: 104, z: 115, scale: 0.85, speed: 3.8 },
     ];
-    cloudSpecs.forEach((spec, index) => {
+    cloudSpecs.forEach((spec) => {
       const group = new THREE.Group();
       const puffs = [
         [0, 0, 0, 16, 8, 9],
@@ -1015,7 +1013,6 @@ export class PocketBlockScene {
       this.clouds.push({
         group,
         speed: spec.speed,
-        offset: index * 8,
       });
     });
   }
